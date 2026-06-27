@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% block title %}{{ album.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ album.name }}</h1>
+    <p class="text-muted">{{ "%04d-%02d"|format(year, month) }} collection</p>
+  </div>
+  {% if membership.role == "admin" %}
+    <form method="post" action="{{ url_for('albums.delete_album', album_id=album.id) }}" onsubmit="return confirm('Delete this album?')">
+      <button class="btn btn-outline-danger">Delete album</button>
+    </form>
+  {% endif %}
+</div>
+
+<form class="toolbar" method="get">
+  <input class="form-control" type="number" name="year" value="{{ year }}" min="2020" max="2100">
+  <input class="form-control" type="number" name="month" value="{{ month }}" min="1" max="12">
+  <button class="btn btn-outline-primary">View month</button>
+</form>
+
+<div class="row g-4">
+  <section class="col-lg-8">
+    <div class="panel">
+      <h2>Upload photos</h2>
+      <form method="post" action="{{ url_for('albums.upload_photo', album_id=album.id) }}" enctype="multipart/form-data" class="stack">
+        <input type="hidden" name="year" value="{{ year }}">
+        <input type="hidden" name="month" value="{{ month }}">
+        <input class="form-control" type="file" name="photos" multiple accept="image/*" required>
+        <input class="form-control" name="caption" placeholder="Optional caption for this batch">
+        <button class="btn btn-primary">Upload to my folder</button>
+      </form>
+    </div>
+
+    <div class="panel mt-4">
+      <h2>Photos</h2>
+      <div class="photo-grid">
+        {% for photo in uploads %}
+          {% if membership.role == "admin" or photo.user_id == g.user.id %}
+            <figure>
+              <img src="{{ photo.public_url }}" alt="{{ photo.original_filename }}">
+              <figcaption>{{ photo.user.name }}{% if photo.caption %}: {{ photo.caption }}{% endif %}</figcaption>
+            </figure>
+          {% endif %}
+        {% else %}
+          <p class="text-muted">No uploads for this month yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="panel mt-4 newsletter-preview-panel">
+      <div class="section-head">
+        <div>
+          <h2>Newsletter preview</h2>
+          {% if monthly_newsletter %}
+            <p class="text-muted mb-0">{{ monthly_newsletter.title }} · {{ monthly_newsletter.status }}</p>
+          {% else %}
+            <p class="text-muted mb-0">No draft or published newsletter for this month yet.</p>
+          {% endif %}
+        </div>
+        {% if monthly_newsletter and membership.role == "admin" %}
+          <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-outline-primary btn-sm" href="{{ url_for('newsletters.full_newsletter', album_id=album.id, newsletter_id=monthly_newsletter.id) }}" target="_blank" rel="noopener">Open full newsletter</a>
+            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('newsletters.download_newsletter_pdf', album_id=album.id, newsletter_id=monthly_newsletter.id) }}">Download PDF</a>
+          </div>
+        {% endif %}
+      </div>
+      {% if monthly_newsletter %}
+        <div class="newsletter-mini">
+          {% with newsletter=monthly_newsletter, newsletter_data=monthly_newsletter_data %}
+            {% include "newsletters/email.html" %}
+          {% endwith %}
+        </div>
+      {% else %}
+        <div class="empty-inline">Generate a newsletter to preview this month’s highlights here.</div>
+      {% endif %}
+    </div>
+  </section>
+
+  <aside class="col-lg-4">
+    <div class="panel">
+      <h2>Members</h2>
+      <ul class="list-group list-group-flush">
+        {% for member in album.members %}
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span>
+              {{ member.name_for_display }}
+              {% if member.role == "admin" %}
+                <span class="badge text-bg-dark ms-1">admin</span>
+              {% endif %}
+            </span>
+            <span class="badge text-bg-light">{{ upload_counts.get(member.user_id, 0) if member.user_id else 0 }} photos</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="panel mt-4 drive-status-tile album-drive-status">
+      <h2>Google Drive status</h2>
+      {% if album.google_drive_url %}
+        <p><strong>Status:</strong> Destination link saved</p>
+        <p><strong>Album:</strong> {{ album.name }}</p>
+        <a href="{{ album.google_drive_url }}" target="_blank" rel="noopener">Open Drive folder</a>
+      {% else %}
+        <p><strong>Status:</strong> Not connected</p>
+        <p class="text-muted mb-0">Ask the album admin to add a Google Drive destination.</p>
+      {% endif %}
+      <div class="storage-meter"><span></span></div>
+    </div>
+
+    {% if membership.role == "admin" %}
+      <div class="panel mt-4">
+        <h2>Admin tools</h2>
+        <div class="drive-destination mb-3">
+          <div class="form-label small text-muted">Google Drive destination</div>
+          <a href="{{ album.google_drive_url }}" target="_blank" rel="noopener">{{ album.google_drive_url or "Not set" }}</a>
+        </div>
+        <form method="post" action="{{ url_for('albums.invite_member', album_id=album.id) }}" class="stack">
+          <label>Name <input class="form-control" name="display_name" placeholder="Maya" required></label>
+          <label>Email <input class="form-control" type="email" name="email" placeholder="friend@example.com" required></label>
+          <button class="btn btn-outline-primary">Invite by email</button>
+        </form>
+        {% set admin_candidates = album.members|selectattr("status", "equalto", "active")|rejectattr("role", "equalto", "admin")|list %}
+        <form method="post" action="{{ url_for('albums.promote_admin', album_id=album.id) }}" class="stack mt-3">
+          <label>Make another admin
+            <select class="form-control" name="member_id" {% if not admin_candidates %}disabled{% endif %}>
+              {% for candidate in admin_candidates %}
+                <option value="{{ candidate.id }}">{{ candidate.name_for_display }}</option>
+              {% else %}
+                <option>No regular members available</option>
+              {% endfor %}
+            </select>
+          </label>
+          <button class="btn btn-outline-secondary" {% if not admin_candidates %}disabled{% endif %}>Give admin access</button>
+        </form>
+        {% set invite_link = url_for('albums.join_album', token=album.invite_token, _external=True) %}
+        <div class="invite-copy mt-3">
+          <div class="form-label small text-muted">Invite link</div>
+          <div class="invite-link-value">{{ invite_link }}</div>
+          <button class="btn btn-outline-primary w-100 mt-2" type="button" data-copy-value="{{ invite_link }}">Copy invite link</button>
+          <p class="small text-success mt-2 mb-0 copy-status" aria-live="polite"></p>
+        </div>
+        <form method="post" action="{{ url_for('newsletters.generate', album_id=album.id) }}" class="mt-3">
+          <input type="hidden" name="year" value="{{ year }}">
+          <input type="hidden" name="month" value="{{ month }}">
+          <label class="mb-2">Newsletter name
+            <input class="form-control" name="title" value="{{ monthly_newsletter.title if monthly_newsletter else '' }}" placeholder="June field notes" required>
+          </label>
+          <label class="mb-2">Newsletter format
+            <select class="form-control" name="template_style">
+              {% set current_style = monthly_newsletter.template_style if monthly_newsletter else "gazette" %}
+              <option value="gazette" {% if current_style == "gazette" %}selected{% endif %}>Newspaper Gazette</option>
+              <option value="scrapbook" {% if current_style == "scrapbook" %}selected{% endif %}>Scrapbook Collage</option>
+              <option value="postcards" {% if current_style == "postcards" %}selected{% endif %}>Postcard Stack</option>
+              <option value="contact_sheet" {% if current_style == "contact_sheet" %}selected{% endif %}>Contact Sheet</option>
+              <option value="field_notes" {% if current_style == "field_notes" %}selected{% endif %}>Field Notes</option>
+            </select>
+          </label>
+          <button class="btn btn-primary w-100">Generate newsletter</button>
+        </form>
+      </div>
+
+      <div class="panel mt-4">
+        <h2>Send history</h2>
+        {% if monthly_send_records %}
+          {% for send in monthly_send_records %}
+            <div class="send-record">
+              <strong>{{ monthly_newsletter.title }}</strong>
+              <div class="small text-muted">{{ send.status }} · {{ send.sent_at.strftime("%b %d, %Y") }}</div>
+              <ul class="sent-list">
+                {% for member in album.members %}
+                  {% if member.email in send.recipients %}
+                    <li><span class="sent-check" aria-hidden="true">&check;</span>{{ member.name_for_display }}</li>
+                  {% endif %}
+                {% endfor %}
+              </ul>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted small">No emails sent for this month yet.</p>
+        {% endif %}
+      </div>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.querySelectorAll("[data-copy-value]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const inviteLink = button.dataset.copyValue;
+      const status = button.closest(".invite-copy").querySelector(".copy-status");
+      try {
+        await navigator.clipboard.writeText(inviteLink);
+        status.textContent = "Invite link copied.";
+        button.textContent = "Copied";
+      } catch {
+        const input = document.createElement("input");
+        input.value = inviteLink;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand("copy");
+        input.remove();
+        status.textContent = "Invite link copied.";
+        button.textContent = "Copied";
+      }
+      window.setTimeout(() => {
+        status.textContent = "";
+        button.textContent = "Copy invite link";
+      }, 1800);
+    });
+  });
+</script>
+{% endblock %}

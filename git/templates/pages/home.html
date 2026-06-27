@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Life Lately | Monthly photo newsletters{% endblock %}
+{% block content %}
+<section class="landing-hero">
+  <div class="landing-copy">
+    <p class="eyebrow">Monthly memory collection</p>
+    <h1>The simple way to collect friend photos and send one warm monthly recap.</h1>
+    <div class="memory-sticker">Proof We Left the House</div>
+    <p>Life Lately helps your group upload highlights by person and month, then turns those moments into a friendly newsletter everyone can keep.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary btn-lg" href="{{ url_for('albums.create_album') }}">Create album</a>
+      <a class="btn btn-outline-primary btn-lg" href="{{ url_for('pages.tutorial') }}">See how it works</a>
+    </div>
+  </div>
+  <div class="landing-memory-card" aria-label="Life Lately newsletter preview illustration">
+    <div class="memory-block terracotta">Collect</div>
+    <div class="memory-block blue">Organize</div>
+    <div class="memory-block pearl">Write</div>
+    <div class="memory-block sage">Send</div>
+  </div>
+</section>
+
+<section class="landing-band">
+  <p class="eyebrow">Gathering photos made gentle</p>
+  <h2>Stop chasing pictures across texts, chats, and camera rolls.</h2>
+  <p class="tagline-note">Part scrapbook, part receipt, part “wait, that was this month?”</p>
+  <p>Each album gives your group one place to upload the month’s highlights, one admin view to check what’s missing, and one newsletter draft to shape before sending.</p>
+</section>
+
+<section class="feature-grid" id="features">
+  <article>
+    <h2>Monthly albums</h2>
+    <p>Select a year and month so uploads stay organized as the group keeps adding new memories.</p>
+  </article>
+  <article>
+    <h2>Friend sections</h2>
+    <p>The newsletter is built around people, with one highlight section for each active member.</p>
+  </article>
+  <article>
+    <h2>No app to install</h2>
+    <p>Members sign in through the web app, upload photos, and return next month when it is their turn again.</p>
+  </article>
+</section>
+
+<section class="how-it-works" id="how-to">
+  <p class="eyebrow">How it works</p>
+  <h2>From scattered snapshots to a monthly email in four steps.</h2>
+  <div class="numbered-grid">
+    <article>
+      <span>01</span>
+      <h3>Create an album</h3>
+      <p>Add the album name and Google Drive destination link.</p>
+    </article>
+    <article>
+      <span>02</span>
+      <h3>Invite your people</h3>
+      <p>Add members by name and email, then share the invite link.</p>
+    </article>
+    <article>
+      <span>03</span>
+      <h3>Collect highlights</h3>
+      <p>Friends upload photos into their own monthly folders.</p>
+    </article>
+    <article>
+      <span>04</span>
+      <h3>Send the recap</h3>
+      <p>Generate, edit, preview, download, and send the newsletter.</p>
+    </article>
+  </div>
+</section>
+
+<section class="faq-strip">
+  <h2>Need a little help getting started?</h2>
+  <div class="faq-grid">
+    <article>
+      <h3>Where are photos saved?</h3>
+      <p>The MVP saves uploads locally and records the Google Drive destination. Production Drive upload is the next integration step.</p>
+    </article>
+    <article>
+      <h3>Who can send newsletters?</h3>
+      <p>Only album admins can generate, edit, preview, download, and send newsletters.</p>
+    </article>
+    <article>
+      <h3>Can members see everyone’s photos?</h3>
+      <p>No. Regular members upload and view their own photos. Admins can review all uploads for the album.</p>
+    </article>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('albums.create_album') }}">Start collecting photos</a>
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Life Lately Dashboard{% endblock %}
+{% block content %}
+<section class="dashboard-hero">
+  <p class="eyebrow">Life Lately</p>
+  <h1>Hi, {{ g.user.name }}</h1>
+  <div class="memory-sticker small-sticker">Proof We Left the House</div>
+  <p>Collect monthly photos from your people, shape them into a warm highlight newsletter, and send one beautiful recap to the whole album.</p>
+</section>
+
+<section class="quick-actions">
+  <a class="quick-tile" href="{{ url_for('pages.tutorial') }}">
+    <span class="tile-icon">?</span>
+    <span>Guided tour</span>
+  </a>
+  <a class="quick-tile accent" href="{{ url_for('albums.create_album') }}">
+    <span class="tile-icon">+</span>
+    <span>Create album</span>
+  </a>
+</section>
+
+<div class="page-head compact-head">
+  <div>
+    <h2>Your albums</h2>
+    <p class="text-muted">Choose a month, collect uploads, generate a newsletter.</p>
+  </div>
+</div>
+<div class="grid">
+  {% for membership in memberships %}
+    <a class="album-card" href="{{ url_for('albums.album_detail', album_id=membership.album.id) }}">
+      <span class="badge text-bg-{{ 'dark' if membership.role == 'admin' else 'secondary' }}">{{ membership.role }}</span>
+      <h2>{{ membership.album.name }}</h2>
+      <p>{{ membership.album.description or "No description yet." }}</p>
+    </a>
+  {% else %}
+    <div class="empty-state">
+      <h2>No albums yet</h2>
+      <p>Create the first one and invite friends by email.</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

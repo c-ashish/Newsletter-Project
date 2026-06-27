@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Tutorial | Life Lately{% endblock %}
+{% block content %}
+<section class="content-hero">
+  <p class="eyebrow">Tutorial</p>
+  <h1>How Life Lately turns scattered photo moments into one monthly newsletter.</h1>
+  <div class="memory-sticker small-sticker">Proof We Left the House</div>
+  <p>Start with an album, invite friends, collect photos by month, then generate and send a recap everyone can keep.</p>
+  <a class="btn btn-primary" href="{{ url_for('albums.create_album') }}">Create album</a>
+</section>
+
+<div class="tutorial-layout">
+  <aside class="toc-panel">
+    <h2>Workflow</h2>
+    <a href="#create">1. Create an album</a>
+    <a href="#invite">2. Invite friends</a>
+    <a href="#collect">3. Collect photos</a>
+    <a href="#review">4. Review uploads</a>
+    <a href="#newsletter">5. Generate newsletter</a>
+    <a href="#send">6. Send and track</a>
+  </aside>
+
+  <section class="tutorial-steps">
+    <article id="create" class="step-card">
+      <span class="step-number">1</span>
+      <h2>Create an album</h2>
+      <p>Name the album, add a description, and paste the Google Drive folder link where this album’s photos should eventually live. In the current MVP, photos are stored locally while the Drive destination is recorded for the production integration.</p>
+    </article>
+
+    <article id="invite" class="step-card">
+      <span class="step-number">2</span>
+      <h2>Invite friends by name and email</h2>
+      <p>Admins can add each member’s name and email. The member list displays names only, while the app keeps the email for invites and newsletter sending.</p>
+    </article>
+
+    <article id="collect" class="step-card">
+      <span class="step-number">3</span>
+      <h2>Choose a month and collect photos</h2>
+      <p>Select the year and month on the album page. Life Lately creates the month/member folder records and lets each person upload photos to their own folder.</p>
+    </article>
+
+    <article id="review" class="step-card">
+      <span class="step-number">4</span>
+      <h2>Review upload status</h2>
+      <p>Admins can see all uploads and photo counts. Regular members can upload and view their own photos, but cannot see or edit everyone else’s photos.</p>
+    </article>
+
+    <article id="newsletter" class="step-card">
+      <span class="step-number">5</span>
+      <h2>Generate and edit the newsletter</h2>
+      <p>Click generate to create one section per active member. Captions are kept when provided, and blank spots stay blank for the admin to write in their own voice.</p>
+    </article>
+
+    <article id="send" class="step-card">
+      <span class="step-number">6</span>
+      <h2>Preview, download, send, and track</h2>
+      <p>Admins can preview the newsletter on the album page, open the full version in a new tab, download a PDF, and send it. Send history shows who received that month’s newsletter.</p>
+    </article>
+  </section>
+</div>
+{% endblock %}

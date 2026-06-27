@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}About | Life Lately{% endblock %}
+{% block content %}
+<section class="about-hero">
+  <div>
+    <p class="eyebrow">About us</p>
+    <h1>Life Lately is a softer way to keep up with your favorite people.</h1>
+    <div class="memory-sticker small-sticker">Proof We Left the House</div>
+    <p>It is built for friend groups who want something warmer than a shared folder and calmer than another group chat. Every month, everyone adds their highlights, and the admin sends one personal recap.</p>
+    <a class="btn btn-primary" href="{{ url_for('albums.create_album') }}">Create album</a>
+  </div>
+  <div class="about-photo-card">
+    <span>Monthly photos</span>
+    <span>Friend sections</span>
+    <span>One newsletter</span>
+  </div>
+</section>
+
+<section class="story-band">
+  <h2>Why this exists</h2>
+  <p>Photos are easy to take and surprisingly hard to gather. Life Lately gives each album a simple workflow: ask friends for monthly highlights, organize them by person, and turn those little moments into something that feels worth opening.</p>
+</section>
+
+<section class="value-grid">
+  <article>
+    <h2>Built around people</h2>
+    <p>Albums are organized by members and months, so the final newsletter feels like a shared ritual instead of a file dump.</p>
+  </article>
+  <article>
+    <h2>You keep the archive</h2>
+    <p>Each album records the intended Google Drive destination. The MVP runs locally today, and the Drive integration is ready to become the long-term home for uploaded photos.</p>
+  </article>
+  <article>
+    <h2>Private by design</h2>
+    <p>Admins manage albums and newsletters. Members upload their own moments. Backend permissions enforce what each role can do.</p>
+  </article>
+</section>
+{% endblock %}

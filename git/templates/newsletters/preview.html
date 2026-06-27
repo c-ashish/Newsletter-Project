@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Preview newsletter{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Email preview</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{{ url_for('newsletters.edit_newsletter', album_id=album.id, newsletter_id=newsletter.id) }}">Edit</a>
+    <form method="post" action="{{ url_for('newsletters.send_newsletter', album_id=album.id, newsletter_id=newsletter.id) }}">
+      <button class="btn btn-primary">Send newsletter</button>
+    </form>
+  </div>
+</div>
+{% include "newsletters/email.html" %}
+{% endblock %}

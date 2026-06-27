@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Create album{% endblock %}
+{% block content %}
+<section class="form-panel">
+  <h1>Create album</h1>
+  <form method="post" class="stack">
+    <label>Album name <input class="form-control" name="name" value="{{ name or '' }}" placeholder="Apartment 4B Adventures" required></label>
+    <label>Google Drive folder link <input class="form-control" type="url" name="google_drive_url" value="{{ google_drive_url or '' }}" placeholder="https://drive.google.com/drive/folders/..." required></label>
+    <p class="small text-muted mb-0">Photos are still stored locally in this MVP until Google Drive upload is enabled, but this required link records the intended Drive destination for the album.</p>
+    <label>Description <textarea class="form-control" name="description" rows="3">{{ description or '' }}</textarea></label>
+    <button class="btn btn-primary">Create album</button>
+  </form>
+</section>
+{% endblock %}

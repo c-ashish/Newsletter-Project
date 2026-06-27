@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sample Newsletter | Life Lately</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/app.css') }}" rel="stylesheet">
+  </head>
+  <body class="newsletter-full-page">
+    <div class="sample-review-bar">
+      <a href="{{ url_for('index') }}">Life Lately</a>
+      <span>Sample newsletter format</span>
+    </div>
+    <nav class="sample-format-switcher" aria-label="Sample formats">
+      {% for value, label in template_styles.items() %}
+        <a href="{{ url_for('newsletters.sample_newsletter', style=value) }}" class="{% if newsletter_data.template_style == value %}active{% endif %}">{{ label }}</a>
+      {% endfor %}
+    </nav>
+    {% include "newsletters/email.html" %}
+  </body>
+</html>

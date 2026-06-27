@@ -1,0 +1,42 @@
+<article class="gazette-newsletter newsletter-format-{{ newsletter_data.template_style }}">
+  <header class="gazette-masthead">
+    <div class="gazette-logo" aria-label="{{ newsletter_data.album_name }} initials">{{ newsletter_data.logo_initials }}</div>
+    <div class="gazette-kicker">{{ newsletter_data.album_name }}</div>
+    <h1>{{ newsletter_data.title }}</h1>
+    <div class="gazette-rule">
+      <span>Proof We Left the House</span>
+      <span>Monthly Field Notes</span>
+      <span>Est. whenever the group chat started</span>
+    </div>
+    <p>{{ newsletter_data.intro }}</p>
+  </header>
+
+  {% for section in newsletter_data.sections %}
+    {% set count = section.photos|length %}
+    <section class="gazette-person photo-count-{{ count if count < 10 else 'many' }}">
+      <aside class="person-ledger">
+        <h2>{{ section.name }}</h2>
+        <p>{{ section.body }}</p>
+      </aside>
+      <div class="photo-story">
+        <div class="photo-strip" data-count="{{ count }}">
+          {% for photo in section.photos %}
+            <figure class="gazette-photo">
+              {% if photo.kind == "image" %}
+                <img src="{{ photo.src }}" alt="{{ photo.alt }}" loading="lazy" decoding="async">
+              {% else %}
+                <div class="sample-photo" style="{{ photo.style }}"><span>{{ photo.label }}</span></div>
+              {% endif %}
+            </figure>
+          {% else %}
+            <div class="empty-inline">No photos submitted yet.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endfor %}
+
+  <footer class="gazette-footer">
+    {{ newsletter_data.closing_note }}
+  </footer>
+</article>
