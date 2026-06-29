@@ -182,31 +182,37 @@ def join_album(token):
 def upload_photo(album_id):
     year = int(request.form["year"])
     month = int(request.form["month"])
-    month_folder = ensure_month_folder(g.album, year, month)
-    member_folder_id = g.membership.drive_folder_id
-    if not member_folder_id:
-        member_folder_id = DriveService().create_user_folder(month_folder.drive_folder_id, g.user.name)
-        g.membership.drive_folder_id = member_folder_id
+    try:
+        month_folder = ensure_month_folder(g.album, year, month)
+        member_folder_id = g.membership.drive_folder_id
+        if not member_folder_id:
+            member_folder_id = DriveService().create_user_folder(month_folder.drive_folder_id, g.user.name)
+            g.membership.drive_folder_id = member_folder_id
+            db.session.commit()
+        files = request.files.getlist("photos")
+        drive = DriveService()
+        saved_count = 0
+        for file in files:
+            if not file or not file.filename:
+                continue
+            result = drive.upload_photo(member_folder_id, file)
+            upload = PhotoUpload(
+                album_id=album_id,
+                monthly_folder_id=month_folder.id,
+                user_id=g.user.id,
+                filename=result["filename"],
+                original_filename=file.filename,
+                caption=request.form.get("caption", "").strip(),
+                drive_file_id=result["file_id"],
+                public_url=result["public_url"],
+            )
+            saved_count += 1
+            db.session.add(upload)
         db.session.commit()
-    files = request.files.getlist("photos")
-    drive = DriveService()
-    for file in files:
-        if not file or not file.filename:
-            continue
-        result = drive.upload_photo(member_folder_id, file)
-        upload = PhotoUpload(
-            album_id=album_id,
-            monthly_folder_id=month_folder.id,
-            user_id=g.user.id,
-            filename=result["filename"],
-            original_filename=file.filename,
-            caption=request.form.get("caption", "").strip(),
-            drive_file_id=result["file_id"],
-            public_url=result["public_url"],
-        )
-        db.session.add(upload)
-    db.session.commit()
-    flash("Photos uploaded.", "success")
+        flash(f"{saved_count} photo{'s' if saved_count != 1 else ''} uploaded.", "success")
+    except RuntimeError as exc:
+        db.session.rollback()
+        flash(str(exc), "warning")
     return redirect(url_for("albums.album_detail", album_id=album_id, year=year, month=month))
 
 

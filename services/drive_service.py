@@ -9,6 +9,8 @@ from googleapiclient.discovery import build
 from googleapiclient.http import MediaIoBaseUpload
 from werkzeug.utils import secure_filename
 
+from services.photo_service import build_jpeg_preview, is_web_displayable, preview_filename
+
 
 class DriveService:
     SCOPES = ["https://www.googleapis.com/auth/drive.file"]
@@ -77,37 +79,63 @@ class DriveService:
     def upload_photo(self, folder_id, file_storage):
         original = secure_filename(file_storage.filename)
         filename = f"{uuid4().hex}_{original}"
+        file_storage.stream.seek(0)
+        file_bytes = file_storage.read()
+        preview_bytes = None if is_web_displayable(original) else build_jpeg_preview(file_bytes, original)
+        display_filename = preview_filename(filename) if preview_bytes else filename
+
         if not self.use_local:
-            file_storage.stream.seek(0)
-            media = MediaIoBaseUpload(
-                BytesIO(file_storage.read()),
-                mimetype=file_storage.mimetype or "application/octet-stream",
-                resumable=False,
+            file_id = self._upload_drive_file(
+                folder_id,
+                filename,
+                file_bytes,
+                file_storage.mimetype or "application/octet-stream",
             )
-            metadata = {"name": filename, "parents": [folder_id]}
-            uploaded = (
-                self.service.files()
-                .create(body=metadata, media_body=media, fields="id,name,webViewLink")
-                .execute()
-            )
-            file_id = uploaded["id"]
-            if self.make_files_public:
-                self.service.permissions().create(
-                    fileId=file_id,
-                    body={"role": "reader", "type": "anyone"},
-                    fields="id",
-                ).execute()
+            display_file_id = file_id
+            if preview_bytes:
+                display_file_id = self._upload_drive_file(
+                    folder_id,
+                    display_filename,
+                    preview_bytes,
+                    "image/jpeg",
+                )
             return {
                 "file_id": file_id,
-                "filename": uploaded.get("name", filename),
-                "public_url": f"https://drive.google.com/uc?export=view&id={file_id}",
+                "filename": filename,
+                "public_url": f"https://drive.google.com/uc?export=view&id={display_file_id}",
             }
 
         path = self.root / folder_id / filename
         path.parent.mkdir(parents=True, exist_ok=True)
-        file_storage.save(path)
-        public_url = "/" + str(path).replace("\\", "/")
+        path.write_bytes(file_bytes)
+        public_path = path
+        if preview_bytes:
+            preview_path = path.parent / display_filename
+            preview_path.write_bytes(preview_bytes)
+            public_path = preview_path
+        public_url = "/" + str(public_path).replace("\\", "/")
         return {"file_id": f"local_file_{uuid4().hex[:12]}", "filename": filename, "public_url": public_url}
+
+    def _upload_drive_file(self, folder_id, filename, file_bytes, mimetype):
+        media = MediaIoBaseUpload(
+            BytesIO(file_bytes),
+            mimetype=mimetype,
+            resumable=False,
+        )
+        metadata = {"name": filename, "parents": [folder_id]}
+        uploaded = (
+            self.service.files()
+            .create(body=metadata, media_body=media, fields="id,name,webViewLink")
+            .execute()
+        )
+        file_id = uploaded["id"]
+        if self.make_files_public:
+            self.service.permissions().create(
+                fileId=file_id,
+                body={"role": "reader", "type": "anyone"},
+                fields="id",
+            ).execute()
+        return file_id
 
     def _create_drive_folder(self, folder_name, parent_folder_id=None):
         metadata = {
