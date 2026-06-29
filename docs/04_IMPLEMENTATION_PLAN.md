@@ -33,7 +33,7 @@ Create tables for:
 - Newsletter sections.
 - Email send history.
 
-Additional MVP fields:
+Additional fields:
 
 - `Album.google_drive_url`
 - `AlbumMember.display_name`
@@ -74,7 +74,7 @@ Status: complete.
 - Show admin all photos.
 - Show members only their own photos.
 
-Status: complete for local fallback storage.
+Status: complete. Google Drive upload is available when credentials are configured; local fallback remains available for development.
 
 ## Phase 7: Newsletter Flow
 
@@ -90,7 +90,7 @@ Status: complete for local fallback storage.
 - Send through local Gmail fallback.
 - Store send history.
 
-Status: complete for MVP.
+Status: complete.
 
 ## Phase 8: Newsletter Formats
 
@@ -125,9 +125,8 @@ Status: complete.
 
 ## Phase 10: Production Integrations
 
-- Replace local Drive fallback with Google Drive API calls.
 - Replace local Gmail fallback with Gmail API sends.
-- Add token storage and OAuth connection flow.
+- Add per-admin token storage and OAuth connection flow.
 - Add robust migrations and deployment configuration.
 
-Status: future work.
+Status: partially complete. Google Drive folder creation and photo upload are implemented through `services/drive_service.py`; Gmail sending and production token storage remain future work.

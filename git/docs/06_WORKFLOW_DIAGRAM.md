@@ -43,10 +43,13 @@ flowchart TD
 ```mermaid
 flowchart LR
     A["Album Google Drive URL"] --> B["Stored on Album"]
-    B --> C["Future Drive API integration"]
-    D["Photo upload in MVP"] --> E["Local storage fallback"]
-    E --> F["static/uploads"]
-    F --> G["PhotoUpload database record"]
+    B --> C["Drive folder ID extracted"]
+    C --> D["Album/month/member folders created"]
+    E["Photo upload"] --> F{"Drive enabled?"}
+    F -- "Yes" --> G["Upload to Google Drive"]
+    F -- "No" --> H["Local development fallback"]
+    G --> I["PhotoUpload database record"]
+    H --> I
 ```
 
 ## Permission Flow

@@ -102,7 +102,7 @@ Member list:
 Google Drive status:
 
 - Visible inside the current album page only.
-- Based on the album’s stored Drive destination link in the MVP.
+- Based on the album’s stored Drive destination link and current Drive configuration.
 
 Send history:
 

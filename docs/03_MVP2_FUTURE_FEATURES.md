@@ -1,16 +1,12 @@
-# MVP 2 Future Features
+# Future Features
 
-MVP 2 should convert the local MVP into a more production-ready Life Lately product with real integrations, stronger account management, better album controls, and richer manual editing.
+Future releases should make Life Lately more production-ready with stronger account management, better album controls, richer manual editing, and more resilient integrations.
 
 ## Google Drive Integration
 
-- Implement OAuth connection flow for album admins.
+- Add an in-app OAuth connection flow for album admins.
 - Store encrypted OAuth tokens.
 - Validate the required Google Drive folder link.
-- Extract the Drive folder ID from the provided link.
-- Create album/month/member folder structures in Drive.
-- Upload photo files to the correct Drive folder.
-- Store Google Drive file IDs and shareable URLs.
 - Reconcile local database records with Drive folder contents.
 - Show real Drive connection and storage status inside each album.
 

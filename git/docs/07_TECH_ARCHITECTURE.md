@@ -5,11 +5,11 @@
 - Python.
 - Flask.
 - Jinja2 templates.
-- SQLite for MVP database.
+- SQLite database.
 - SQLAlchemy ORM.
 - Bootstrap plus custom CSS.
-- Local file storage fallback.
-- Google Drive API service boundary.
+- Google Drive API for album folders and photo uploads.
+- Local file storage fallback for development.
 - Gmail API service boundary.
 
 ## Repository Structure
@@ -69,7 +69,7 @@ Defined in `models/entities.py`:
 - `NewsletterSection`
 - `EmailSendHistory`
 
-Important MVP fields:
+Important fields:
 
 - `Album.google_drive_url`
 - `AlbumMember.display_name`
@@ -84,9 +84,10 @@ Important MVP fields:
 
 `services/drive_service.py`
 
-- Local fallback folder creation.
-- Local photo saving.
-- Future Google Drive API replacement point.
+- Google Drive folder creation.
+- Google Drive photo upload.
+- Public Drive image URL creation for newsletter previews.
+- Local fallback folder creation and photo saving for development.
 
 `services/gmail_service.py`
 
@@ -141,7 +142,9 @@ Fixed formats:
 
 ## Current Storage Behavior
 
-Albums store a required Google Drive folder URL, but photo files are still saved locally while `USE_LOCAL_GOOGLE_FALLBACK=true`.
+Albums store a required Google Drive folder URL. When `USE_LOCAL_GOOGLE_FALLBACK=false`, Life Lately extracts the Drive folder ID, creates the album/month/member folder structure in Drive, and uploads photos into the correct member folder.
+
+When `USE_LOCAL_GOOGLE_FALLBACK=true`, files are saved locally for development.
 
 Local upload path pattern:
 
@@ -171,6 +174,6 @@ Production recommendations:
 - Use PostgreSQL instead of SQLite.
 - Use Alembic migrations.
 - Store secrets in host environment variables.
-- Use real Google OAuth token storage.
-- Serve static/user-uploaded files through Drive or object storage.
+- Use per-admin Google OAuth token storage.
+- Serve user-uploaded files through Drive.
 - Run with Gunicorn or a production WSGI server where supported.

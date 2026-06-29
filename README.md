@@ -1,6 +1,6 @@
 # Life Lately
 
-Life Lately is a Flask MVP for collecting monthly highlight photos from a friend group, organizing them by album/month/member, and turning them into a manual, admin-edited newsletter.
+Life Lately is a Flask app for collecting monthly highlight photos from a friend group, organizing them by album/month/member, and turning them into a manual, admin-edited newsletter.
 
 Tagline:
 
@@ -10,7 +10,7 @@ Proof We Left the House
 
 ## Product Principles
 
-- No AI is required or used in the current MVP.
+- No AI is required or used.
 - Admins choose newsletter formats manually.
 - Admins write and edit all newsletter copy manually.
 - Missing captions stay blank for admin editing.
@@ -21,11 +21,11 @@ Proof We Left the House
 - Python
 - Flask
 - Jinja2 templates
-- SQLite for MVP database
+- SQLite database
 - SQLAlchemy ORM
 - Bootstrap plus custom CSS
-- Local file storage fallback
-- Google Drive API service boundary
+- Google Drive API for album folders and photo uploads
+- Local file storage fallback for quick development
 - Gmail API service boundary
 
 ## Local Setup
@@ -58,7 +58,7 @@ Seed accounts:
 - `/about` product story
 - `/newsletter/sample` sample newsletter format picker
 
-## MVP Features
+## Current Features
 
 - Register and log in.
 - Public product pages.
@@ -78,7 +78,7 @@ Seed accounts:
 - Admins can preview newsletter on the album page.
 - Admins can open full newsletter in a new tab.
 - Admins can download newsletter PDF.
-- Admins can send newsletters through local fallback.
+- Admins can send newsletters through the configured email service path.
 - Send history is stored.
 - Admin-only album deletion.
 - Backend access control blocks direct URL access to admin routes.
@@ -105,13 +105,13 @@ The newsletter design uses:
 
 ## Current Storage Behavior
 
-Uploaded photos are currently saved locally:
+When Google Drive is enabled with `USE_LOCAL_GOOGLE_FALLBACK=false`, Life Lately creates album, month, and member folders in the Google Drive destination selected during album creation. Uploaded photos are sent to the current member's monthly folder, and Drive file links are stored with the upload records.
+
+For quick local development without Google credentials, uploaded photos can still be saved locally:
 
 ```text
 static/uploads/
 ```
-
-Albums still require and store a Google Drive destination link so the production Drive integration has the right target.
 
 ## Google Drive API Setup
 
@@ -120,10 +120,16 @@ Albums still require and store a Google Drive destination link so the production
 3. Configure OAuth consent screen.
 4. Create OAuth credentials for a web app or desktop app.
 5. Download the client secrets JSON and place it at the path in `GOOGLE_CLIENT_SECRETS_FILE`.
-6. Set `GOOGLE_DRIVE_ROOT_FOLDER_ID` if you want all album folders under a specific Drive folder.
-7. Set `USE_LOCAL_GOOGLE_FALLBACK=false` after implementing production token handling in `services/drive_service.py`.
+6. Create a Drive token locally:
 
-The MVP includes the Drive service boundary and local fallback. Production Google Drive calls are future work.
+```bash
+python scripts/create_google_token.py
+```
+
+7. Set `USE_LOCAL_GOOGLE_FALLBACK=false`.
+8. Optionally set `GOOGLE_DRIVE_MAKE_FILES_PUBLIC=true` so uploaded photos can render in newsletter previews and emails.
+
+Album creation still asks for a Google Drive folder link. Life Lately creates its album/month/member folders inside that destination.
 
 ## Gmail API Setup
 
@@ -132,7 +138,7 @@ The MVP includes the Drive service boundary and local fallback. Production Googl
 3. Reuse the OAuth client secrets file.
 4. Store the OAuth token at `GOOGLE_TOKEN_FILE`.
 5. Set `GMAIL_SENDER_EMAIL`.
-6. Set `USE_LOCAL_GOOGLE_FALLBACK=false` after completing the send call in `services/gmail_service.py`.
+6. Keep `USE_LOCAL_GOOGLE_FALLBACK=true` while using local email logging. Gmail sending can be enabled separately inside `services/gmail_service.py`.
 
 For production, request the narrow Gmail send scope and send through `users().messages().send(userId="me", body=...)`.
 
@@ -153,7 +159,7 @@ Other backend hosts:
 - Fly.io
 - VPS
 
-For production, prefer PostgreSQL over SQLite and use Google Drive or object storage for photo files.
+For production, prefer PostgreSQL over SQLite.
 
 ## Environment Variables
 
@@ -166,8 +172,7 @@ See:
 
 ## Future Improvements
 
-- Real Google OAuth token storage per album/admin.
-- Real Google Drive folder and upload calls.
+- Google OAuth token storage per album/admin.
 - Real Gmail API send.
 - Password reset and email verification.
 - Per-photo edit/delete tools.

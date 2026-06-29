@@ -1,12 +1,12 @@
 # Project Status
 
-Last updated: current MVP workspace state.
+Last updated: current Life Lately workspace state.
 
 ## Overall Status
 
-MVP 1 is implemented and locally runnable.
+The first working Life Lately version is implemented and locally runnable.
 
-The app supports public product pages, album creation, member invitation, co-admin promotion, local photo upload, manual newsletter generation, fixed format selection, editing, preview, PDF download, local send fallback, and send history.
+The app supports public product pages, album creation, member invitation, co-admin promotion, Google Drive-ready photo upload, manual newsletter generation, fixed format selection, editing, preview, PDF download, local send fallback, and send history.
 
 ## Implemented
 
@@ -26,7 +26,8 @@ The app supports public product pages, album creation, member invitation, co-adm
 - Invite link copy button.
 - Member list showing names only.
 - Month/year selection.
-- Local storage fallback for photo uploads.
+- Google Drive folder creation and photo uploads when Google credentials are configured.
+- Local storage fallback for development.
 - Upload status counts.
 - Admin/member access control.
 - Manual newsletter naming.
@@ -57,11 +58,6 @@ The current app does not use AI.
 
 ## Partially Implemented
 
-- Google Drive integration:
-  - The album stores a required Drive destination link.
-  - The Drive service boundary exists.
-  - Actual Google Drive folder creation/upload calls are still TODO.
-
 - Gmail integration:
   - The Gmail service boundary exists.
   - Local send fallback records send history.
@@ -75,7 +71,6 @@ The current app does not use AI.
 
 - Real Google OAuth connection flow.
 - Encrypted token storage.
-- Real Google Drive uploads.
 - Real Gmail sends.
 - Password reset.
 - Email verification.
@@ -100,9 +95,8 @@ flask --app app.py run
 
 ## Recommended Next Step
 
-Commit the MVP to GitHub, then choose the next development track:
+Commit Life Lately to GitHub, then choose the next development track:
 
 - PythonAnywhere deployment.
-- Production Google Drive integration.
 - Production Gmail integration.
 - Automated tests and migrations.

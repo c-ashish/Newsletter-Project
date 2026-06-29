@@ -49,11 +49,11 @@ The Life Lately logo links to the public home page, not the login page.
 - Co-admin: another active album member promoted by an admin, with the same album-level admin access.
 - Regular member: joins an album and uploads their own photos.
 
-## MVP Promise
+## Current Product Promise
 
-For the first working version, an admin can create an album, collect monthly uploads, choose a fixed newsletter format, edit the draft, preview it, download a PDF, and record a send event.
+An admin can create an album, collect monthly uploads, choose a fixed newsletter format, edit the draft, preview it, download a PDF, and record a send event.
 
-The current MVP stores photos locally during development and records the required Google Drive destination link for each album. Production Google Drive and Gmail API calls are isolated behind service classes and marked as future integration work.
+Life Lately asks for a Google Drive destination when an album is created. When Google Drive is enabled, the app creates album, month, and member folders in Drive and uploads photos into the right member folder. Local file storage remains available only as a development fallback.
 
 ## Core Objects
 

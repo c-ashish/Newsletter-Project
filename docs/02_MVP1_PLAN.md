@@ -1,6 +1,6 @@
-# MVP 1 Plan
+# First Release Plan
 
-MVP 1 proves the end-to-end Life Lately workflow for a private friends newsletter.
+The first release proves the end-to-end Life Lately workflow for a private friends newsletter.
 
 ## Included Scope
 
@@ -16,8 +16,8 @@ MVP 1 proves the end-to-end Life Lately workflow for a private friends newslette
 - Invite link copying.
 - Member list showing names only.
 - Month/year selection.
-- Monthly folder creation through the storage service boundary.
-- Member-specific upload folders through the storage service boundary.
+- Monthly folder creation through Google Drive when enabled.
+- Member-specific upload folders through Google Drive when enabled.
 - Photo uploads.
 - Admin upload visibility across all members.
 - Regular member visibility limited to their own uploads.
@@ -41,7 +41,7 @@ MVP 1 proves the end-to-end Life Lately workflow for a private friends newslette
 
 ## Non-AI Product Rule
 
-MVP 1 does not use AI.
+Life Lately does not use AI.
 
 - No generated captions.
 - No generated intros.
@@ -49,11 +49,10 @@ MVP 1 does not use AI.
 - No AI-based photo selection.
 - Admins choose formats and write/edit copy manually.
 
-## Out Of Scope For MVP 1
+## Out Of Scope For First Release
 
-- Real Google Drive file upload.
 - Real Gmail API sending.
-- OAuth token storage per user/admin.
+- Per-user/per-admin OAuth token storage.
 - Password reset.
 - Email verification.
 - Rich per-photo editing.
@@ -62,7 +61,7 @@ MVP 1 does not use AI.
 - Automated test suite.
 - Admin demotion and ownership transfer.
 
-## MVP 1 Success Criteria
+## First Release Success Criteria
 
 - A public visitor can learn what Life Lately does without logging in.
 - A new admin can create an album only after providing a Google Drive folder link.
@@ -76,9 +75,9 @@ MVP 1 does not use AI.
 - Send history is saved and visible for the selected month.
 - Regular members cannot access admin-only routes by direct URL.
 
-## Current MVP Runtime Behavior
+## Current Runtime Behavior
 
-The app currently uses `USE_LOCAL_GOOGLE_FALLBACK=true`, so uploaded files are saved under:
+When `USE_LOCAL_GOOGLE_FALLBACK=false`, uploaded files are sent to Google Drive. When `USE_LOCAL_GOOGLE_FALLBACK=true`, uploaded files are saved under:
 
 ```text
 static/uploads/

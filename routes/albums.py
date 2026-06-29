@@ -49,13 +49,17 @@ def create_album():
             flash("Please paste a valid Google Drive folder link.", "warning")
             return render_template("albums/create.html", name=name, description=description, google_drive_url=google_drive_url)
         drive = DriveService()
+        parent_folder_id = drive.extract_folder_id(google_drive_url)
         album = Album(
             name=name,
             description=description,
             google_drive_url=google_drive_url,
             created_by_id=g.user.id,
         )
-        album.drive_folder_id = drive.create_album_folder(f"{name}_{date.today().year}_{date.today().month:02d}")
+        album.drive_folder_id = drive.create_album_folder(
+            f"{name}_{date.today().year}_{date.today().month:02d}",
+            parent_folder_id=parent_folder_id,
+        )
         db.session.add(album)
         db.session.flush()
         member = AlbumMember(

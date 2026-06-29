@@ -1,8 +1,8 @@
 # PythonAnywhere Deployment Guide
 
-This guide deploys the current Flask MVP to PythonAnywhere.
+This guide deploys the current Flask app to PythonAnywhere.
 
-The MVP can run on the free PythonAnywhere plan for a small friends group. It will use local SQLite and local file uploads on PythonAnywhere. The app still records each album's Google Drive folder link, but real Google Drive upload and real Gmail sending are future integration work.
+Life Lately can run on the free PythonAnywhere plan for a small friends group. It uses SQLite by default. Google Drive upload is available when Google credentials are configured and outbound Google API access works on the host.
 
 ## 1. Create Account
 
@@ -63,11 +63,13 @@ PY
 
 Paste that into `SECRET_KEY`.
 
-For MVP local fallback, keep:
+For quick local-style testing, keep:
 
 ```text
 USE_LOCAL_GOOGLE_FALLBACK=true
 ```
+
+To upload photos to Google Drive, add your Google credential files, set `USE_LOCAL_GOOGLE_FALLBACK=false`, and test album creation plus upload from the hosted app.
 
 ## 5. Initialize Database
 
@@ -156,9 +158,9 @@ PythonAnywhere free accounts support one web app at `YOUR_USERNAME.pythonanywher
 
 Free accounts have restricted outbound internet access. PythonAnywhere's allowlist includes Google domains such as `googleapis.com`, but production OAuth behavior should still be tested carefully before relying on Google Drive/Gmail integrations.
 
-The current MVP does not require outbound Google API calls because `USE_LOCAL_GOOGLE_FALLBACK=true`.
+If `USE_LOCAL_GOOGLE_FALLBACK=true`, the app does not make outbound Google Drive upload calls.
 
-## Current MVP Storage On PythonAnywhere
+## Storage On PythonAnywhere
 
 SQLite database:
 
@@ -179,6 +181,5 @@ Before using this heavily:
 - Replace seed users.
 - Use a strong secret key.
 - Back up the SQLite database.
-- Move to real Google Drive uploads.
 - Move to real Gmail sending.
 - Consider a paid host or database if usage grows.
