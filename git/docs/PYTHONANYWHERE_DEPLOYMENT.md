@@ -24,8 +24,8 @@ Recommended: push this project to GitHub, then clone it from a PythonAnywhere Ba
 
 ```bash
 cd ~
-git clone https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPO_NAME.git friends-newsletter
-cd friends-newsletter
+git clone https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPO_NAME.git life-lately
+cd life-lately
 ```
 
 If you do not want to use GitHub yet, use the PythonAnywhere Files tab to upload the project folder.
@@ -35,8 +35,8 @@ If you do not want to use GitHub yet, use the PythonAnywhere Files tab to upload
 In a PythonAnywhere Bash console:
 
 ```bash
-cd ~/friends-newsletter
-mkvirtualenv --python=/usr/bin/python3.11 friends-newsletter-env
+cd ~/life-lately
+mkvirtualenv --python=/usr/bin/python3.11 life-lately-env
 pip install -r requirements.txt
 ```
 
@@ -99,7 +99,7 @@ In PythonAnywhere:
 5. In **Virtualenv**, enter:
 
 ```text
-/home/YOUR_USERNAME/.virtualenvs/friends-newsletter-env
+/home/YOUR_USERNAME/.virtualenvs/life-lately-env
 ```
 
 ## 7. Configure WSGI File
@@ -116,7 +116,7 @@ Then change:
 
 ```python
 USERNAME = "YOUR_USERNAME"
-PROJECT_DIR = f"/home/{USERNAME}/friends-newsletter"
+PROJECT_DIR = f"/home/{USERNAME}/life-lately"
 ```
 
 Use your real PythonAnywhere username.
@@ -129,7 +129,7 @@ In the Web tab, add this static files mapping:
 
 ```text
 URL:       /static/
-Directory: /home/YOUR_USERNAME/friends-newsletter/static
+Directory: /home/YOUR_USERNAME/life-lately/static
 ```
 
 Click **Reload** after adding it.
@@ -165,13 +165,13 @@ If `USE_LOCAL_GOOGLE_FALLBACK=true`, the app does not make outbound Google Drive
 SQLite database:
 
 ```text
-/home/YOUR_USERNAME/friends-newsletter/instance/newsletter.db
+/home/YOUR_USERNAME/life-lately/instance/newsletter.db
 ```
 
 Uploaded photos:
 
 ```text
-/home/YOUR_USERNAME/friends-newsletter/static/uploads
+/home/YOUR_USERNAME/life-lately/static/uploads
 ```
 
 ## Production Upgrade Notes

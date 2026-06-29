@@ -11,7 +11,7 @@ from pathlib import Path
 
 
 USERNAME = "YOUR_USERNAME"
-PROJECT_DIR = f"/home/{USERNAME}/friends-newsletter"
+PROJECT_DIR = f"/home/{USERNAME}/life-lately"
 
 if PROJECT_DIR not in sys.path:
     sys.path.insert(0, PROJECT_DIR)

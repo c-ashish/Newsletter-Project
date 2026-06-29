@@ -1,6 +1,6 @@
 # First Release Plan
 
-The first release proves the end-to-end Life Lately workflow for a private friends newsletter.
+The first release proves the end-to-end Life Lately workflow for a private monthly photo newsletter.
 
 ## Included Scope
 
