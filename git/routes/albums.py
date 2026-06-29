@@ -1,10 +1,11 @@
 from datetime import date
 
-from flask import Blueprint, flash, g, redirect, render_template, request, url_for
+from flask import Blueprint, flash, g, redirect, render_template, request, session, url_for
 
 from models import db
 from models.entities import Album, AlbumMember, MonthlyFolder, Newsletter, PhotoUpload, User
 from services.authz import login_required, require_album_admin, require_album_member
+from services.album_manifest_service import album_manifest
 from services.drive_service import DriveService
 from services.newsletter_presenter import model_newsletter_data
 
@@ -28,7 +29,18 @@ def ensure_month_folder(album, year, month):
         if member.status == "active":
             member.drive_folder_id = drive.create_user_folder(folder.drive_folder_id, member.name_for_display)
     db.session.commit()
+    sync_album_to_drive(album)
     return folder
+
+
+def sync_album_to_drive(album):
+    try:
+        drive = DriveService()
+        drive.upsert_album_manifest(album, album_manifest(album))
+        db.session.commit()
+    except RuntimeError as exc:
+        db.session.rollback()
+        flash(str(exc), "warning")
 
 
 @albums_bp.get("/dashboard")
@@ -38,13 +50,59 @@ def dashboard():
     return render_template("albums/dashboard.html", memberships=memberships)
 
 
+@albums_bp.get("/google-drive/connect")
+@login_required
+def connect_google_drive():
+    album_id = request.args.get("album_id", type=int)
+    if album_id:
+        membership = AlbumMember.query.filter_by(album_id=album_id, user_id=g.user.id, role="admin").first()
+        if not membership:
+            flash("Only album admins can connect Google Drive for an album.", "warning")
+            return redirect(url_for("albums.dashboard"))
+        session["drive_connect_album_id"] = album_id
+    try:
+        drive = DriveService()
+        redirect_uri = url_for("albums.google_drive_callback", _external=True)
+        authorization_url, state = drive.authorization_url(redirect_uri)
+        session["google_drive_oauth_state"] = state
+        return redirect(authorization_url)
+    except RuntimeError as exc:
+        flash(str(exc), "warning")
+        if album_id:
+            return redirect(url_for("albums.album_detail", album_id=album_id))
+        return redirect(url_for("albums.dashboard"))
+
+
+@albums_bp.get("/google-drive/callback")
+@login_required
+def google_drive_callback():
+    expected_state = session.pop("google_drive_oauth_state", None)
+    if expected_state and request.args.get("state") != expected_state:
+        flash("Google Drive connection was not completed. Please try again.", "warning")
+        return redirect(url_for("albums.dashboard"))
+    try:
+        drive = DriveService()
+        redirect_uri = url_for("albums.google_drive_callback", _external=True)
+        drive.save_authorized_token(redirect_uri, request.url)
+        flash("Google Drive connected. Life Lately can now write to shared Drive folders.", "success")
+    except RuntimeError as exc:
+        flash(str(exc), "warning")
+    album_id = session.pop("drive_connect_album_id", None)
+    if album_id:
+        return redirect(url_for("albums.album_detail", album_id=album_id))
+    return redirect(url_for("albums.dashboard"))
+
+
 @albums_bp.route("/albums/new", methods=["GET", "POST"])
 @login_required
 def create_album():
     if request.method == "POST":
         name = request.form["name"].strip()
         description = request.form.get("description", "").strip()
-        google_drive_url = request.form["google_drive_url"].strip()
+        google_drive_url = request.form.get("google_drive_url", "").strip()
+        if not google_drive_url:
+            flash("A Google Drive folder link is required before creating an album.", "warning")
+            return render_template("albums/create.html", name=name, description=description, google_drive_url=google_drive_url)
         if not google_drive_url.startswith(("https://drive.google.com/", "https://docs.google.com/")):
             flash("Please paste a valid Google Drive folder link.", "warning")
             return render_template("albums/create.html", name=name, description=description, google_drive_url=google_drive_url)
@@ -56,10 +114,14 @@ def create_album():
             google_drive_url=google_drive_url,
             created_by_id=g.user.id,
         )
-        album.drive_folder_id = drive.create_album_folder(
-            f"{name}_{date.today().year}_{date.today().month:02d}",
-            parent_folder_id=parent_folder_id,
-        )
+        try:
+            album.drive_folder_id = drive.create_album_folder(
+                f"{name}_{date.today().year}_{date.today().month:02d}",
+                parent_folder_id=parent_folder_id,
+            )
+        except RuntimeError as exc:
+            flash(str(exc), "warning")
+            return render_template("albums/create.html", name=name, description=description, google_drive_url=google_drive_url)
         db.session.add(album)
         db.session.flush()
         member = AlbumMember(
@@ -72,6 +134,7 @@ def create_album():
         )
         db.session.add(member)
         db.session.commit()
+        sync_album_to_drive(album)
         flash("Album created. You are the admin.", "success")
         return redirect(url_for("albums.album_detail", album_id=album.id))
     return render_template("albums/create.html")
@@ -82,6 +145,7 @@ def create_album():
 def album_detail(album_id):
     year, month = selected_year_month()
     month_folder = ensure_month_folder(g.album, year, month)
+    drive = DriveService()
     uploads = PhotoUpload.query.filter_by(album_id=album_id, monthly_folder_id=month_folder.id).all()
     monthly_newsletter = (
         Newsletter.query.filter_by(album_id=album_id, year=year, month=month)
@@ -105,6 +169,9 @@ def album_detail(album_id):
         monthly_newsletter=monthly_newsletter,
         monthly_newsletter_data=monthly_newsletter_data,
         monthly_send_records=monthly_send_records,
+        drive_enabled=drive.is_enabled,
+        drive_has_token=drive.has_token,
+        drive_has_client_secrets=drive.has_client_secrets,
     )
 
 
@@ -127,6 +194,7 @@ def invite_member(album_id):
     )
     db.session.add(member)
     db.session.commit()
+    sync_album_to_drive(g.album)
     flash("Invite added. Share the album invite link with them.", "success")
     return redirect(url_for("albums.album_detail", album_id=album_id))
 
@@ -147,6 +215,7 @@ def promote_admin(album_id):
         return redirect(url_for("albums.album_detail", album_id=album_id))
     member.role = "admin"
     db.session.commit()
+    sync_album_to_drive(g.album)
     flash(f"{member.name_for_display} can now manage this album as an admin.", "success")
     return redirect(url_for("albums.album_detail", album_id=album_id))
 
@@ -173,6 +242,7 @@ def join_album(token):
             member.display_name = g.user.name
         member.status = "active"
     db.session.commit()
+    sync_album_to_drive(album)
     flash("You joined the album.", "success")
     return redirect(url_for("albums.album_detail", album_id=album.id))
 
@@ -209,6 +279,7 @@ def upload_photo(album_id):
             saved_count += 1
             db.session.add(upload)
         db.session.commit()
+        sync_album_to_drive(g.album)
         flash(f"{saved_count} photo{'s' if saved_count != 1 else ''} uploaded.", "success")
     except RuntimeError as exc:
         db.session.rollback()

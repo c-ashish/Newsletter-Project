@@ -1,3 +1,4 @@
+import json
 import os
 import re
 from io import BytesIO
@@ -5,6 +6,8 @@ from pathlib import Path
 from uuid import uuid4
 
 from google.oauth2.credentials import Credentials
+from google.auth.transport.requests import Request
+from google_auth_oauthlib.flow import Flow
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaIoBaseUpload
 from werkzeug.utils import secure_filename
@@ -18,9 +21,52 @@ class DriveService:
     def __init__(self):
         self.use_local = os.getenv("USE_LOCAL_GOOGLE_FALLBACK", "true").lower() == "true"
         self.root = Path(os.getenv("LOCAL_STORAGE_ROOT", "static/uploads"))
+        self.client_secrets_file = os.getenv("GOOGLE_CLIENT_SECRETS_FILE", "credentials/client_secret.json")
         self.token_file = os.getenv("GOOGLE_TOKEN_FILE", "credentials/token.json")
         self.make_files_public = os.getenv("GOOGLE_DRIVE_MAKE_FILES_PUBLIC", "true").lower() == "true"
         self._service = None
+
+    @property
+    def is_enabled(self):
+        return not self.use_local
+
+    @property
+    def has_token(self):
+        return os.path.exists(self.token_file)
+
+    @property
+    def has_client_secrets(self):
+        return os.path.exists(self.client_secrets_file)
+
+    def authorization_url(self, redirect_uri):
+        if not self.has_client_secrets:
+            raise RuntimeError(
+                "Google Drive connection needs a Google OAuth client file at "
+                f"{self.client_secrets_file}."
+            )
+        flow = Flow.from_client_secrets_file(self.client_secrets_file, scopes=self.SCOPES)
+        flow.redirect_uri = redirect_uri
+        authorization_url, state = flow.authorization_url(
+            access_type="offline",
+            include_granted_scopes="true",
+            prompt="consent",
+        )
+        return authorization_url, state
+
+    def save_authorized_token(self, redirect_uri, authorization_response):
+        if not self.has_client_secrets:
+            raise RuntimeError(
+                "Google Drive connection needs a Google OAuth client file at "
+                f"{self.client_secrets_file}."
+            )
+        flow = Flow.from_client_secrets_file(self.client_secrets_file, scopes=self.SCOPES)
+        flow.redirect_uri = redirect_uri
+        flow.fetch_token(authorization_response=authorization_response)
+        token_path = Path(self.token_file)
+        token_path.parent.mkdir(parents=True, exist_ok=True)
+        token_path.write_text(flow.credentials.to_json(), encoding="utf-8")
+        self._service = None
+        return token_path
 
     @staticmethod
     def extract_folder_id(folder_url):
@@ -45,6 +91,9 @@ class DriveService:
                     "Create credentials/token.json or set USE_LOCAL_GOOGLE_FALLBACK=true for local testing."
                 )
             credentials = Credentials.from_authorized_user_file(self.token_file, self.SCOPES)
+            if credentials.expired and credentials.refresh_token:
+                credentials.refresh(Request())
+                Path(self.token_file).write_text(credentials.to_json(), encoding="utf-8")
             self._service = build("drive", "v3", credentials=credentials)
         return self._service
 
@@ -116,7 +165,31 @@ class DriveService:
         public_url = "/" + str(public_path).replace("\\", "/")
         return {"file_id": f"local_file_{uuid4().hex[:12]}", "filename": filename, "public_url": public_url}
 
-    def _upload_drive_file(self, folder_id, filename, file_bytes, mimetype):
+    def upsert_album_manifest(self, album, manifest):
+        payload = json.dumps(manifest, indent=2, sort_keys=True).encode("utf-8")
+        filename = "life_lately_album_data.json"
+        if not self.is_enabled:
+            folder = self.root / (album.drive_folder_id or f"local_album_{album.id}")
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / filename).write_bytes(payload)
+            return None
+
+        if album.drive_metadata_file_id:
+            media = MediaIoBaseUpload(BytesIO(payload), mimetype="application/json", resumable=False)
+            self.service.files().update(fileId=album.drive_metadata_file_id, media_body=media).execute()
+            return album.drive_metadata_file_id
+
+        file_id = self._upload_drive_file(
+            album.drive_folder_id,
+            filename,
+            payload,
+            "application/json",
+            make_public=False,
+        )
+        album.drive_metadata_file_id = file_id
+        return file_id
+
+    def _upload_drive_file(self, folder_id, filename, file_bytes, mimetype, make_public=None):
         media = MediaIoBaseUpload(
             BytesIO(file_bytes),
             mimetype=mimetype,
@@ -129,7 +202,8 @@ class DriveService:
             .execute()
         )
         file_id = uploaded["id"]
-        if self.make_files_public:
+        should_make_public = self.make_files_public if make_public is None else make_public
+        if should_make_public:
             self.service.permissions().create(
                 fileId=file_id,
                 body={"role": "reader", "type": "anyone"},

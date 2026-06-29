@@ -105,7 +105,7 @@ The newsletter design uses:
 
 ## Current Storage Behavior
 
-When Google Drive is enabled with `USE_LOCAL_GOOGLE_FALLBACK=false`, Life Lately creates album, month, and member folders in the Google Drive destination selected during album creation. Uploaded photos are sent to the current member's monthly folder, and Drive file links are stored with the upload records.
+When Google Drive is enabled with `USE_LOCAL_GOOGLE_FALLBACK=false`, Life Lately creates album, month, and member folders in the Google Drive destination selected during album creation. The Drive folder must give edit access to the Google account connected to Life Lately. Uploaded photos are sent to the current member's monthly folder, and Drive file links are stored with the upload records. Life Lately also writes `life_lately_album_data.json` into the album Drive folder so album data lives with the photos.
 
 For quick local development without Google credentials, uploaded photos can still be saved locally:
 
@@ -120,14 +120,20 @@ static/uploads/
 3. Configure OAuth consent screen.
 4. Create OAuth credentials for a web app or desktop app.
 5. Download the client secrets JSON and place it at the path in `GOOGLE_CLIENT_SECRETS_FILE`.
-6. Create a Drive token locally:
+6. Add this authorized redirect URI to the OAuth client for local testing:
+
+```text
+http://localhost:5000/google-drive/callback
+```
+
+7. Create a Drive token locally:
 
 ```bash
 python scripts/create_google_token.py
 ```
 
-7. Set `USE_LOCAL_GOOGLE_FALLBACK=false`.
-8. Optionally set `GOOGLE_DRIVE_MAKE_FILES_PUBLIC=true` so uploaded photos can render in newsletter previews and emails.
+8. Set `USE_LOCAL_GOOGLE_FALLBACK=false`.
+9. Optionally set `GOOGLE_DRIVE_MAKE_FILES_PUBLIC=true` so uploaded photos can render in newsletter previews and emails.
 
 Album creation still asks for a Google Drive folder link. Life Lately creates its album/month/member folders inside that destination.
 

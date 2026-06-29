@@ -29,6 +29,7 @@ class Album(db.Model):
     description = db.Column(db.Text, default="")
     google_drive_url = db.Column(db.String(500), nullable=False, default="")
     drive_folder_id = db.Column(db.String(255))
+    drive_metadata_file_id = db.Column(db.String(255))
     invite_token = db.Column(db.String(80), unique=True, default=lambda: token_urlsafe(24))
     created_by_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)

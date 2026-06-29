@@ -6,7 +6,7 @@
   <form method="post" class="stack">
     <label>Album name <input class="form-control" name="name" value="{{ name or '' }}" placeholder="Apartment 4B Adventures" required></label>
     <label>Google Drive folder link <input class="form-control" type="url" name="google_drive_url" value="{{ google_drive_url or '' }}" placeholder="https://drive.google.com/drive/folders/..." required></label>
-    <p class="small text-muted mb-0">Life Lately will organize this album’s monthly photo folders inside your selected Google Drive destination.</p>
+    <p class="small text-muted mb-0">Required: paste a Google Drive folder link. Share that folder with edit access for the Google account connected to Life Lately, so member photos and album data can be saved there.</p>
     <label>Description <textarea class="form-control" name="description" rows="3">{{ description or '' }}</textarea></label>
     <button class="btn btn-primary">Create album</button>
   </form>

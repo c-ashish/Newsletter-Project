@@ -57,6 +57,9 @@ def ensure_schema():
         if "google_drive_url" not in columns:
             db.session.execute(text("ALTER TABLE album ADD COLUMN google_drive_url VARCHAR(500) NOT NULL DEFAULT ''"))
             db.session.commit()
+        if "drive_metadata_file_id" not in columns:
+            db.session.execute(text("ALTER TABLE album ADD COLUMN drive_metadata_file_id VARCHAR(255)"))
+            db.session.commit()
     if "newsletter" in inspector.get_table_names():
         columns = {column["name"] for column in inspector.get_columns("newsletter")}
         if "template_style" not in columns:

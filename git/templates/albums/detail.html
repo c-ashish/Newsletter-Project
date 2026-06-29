@@ -98,12 +98,19 @@
     <div class="panel mt-4 drive-status-tile album-drive-status">
       <h2>Google Drive status</h2>
       {% if album.google_drive_url %}
-        <p><strong>Status:</strong> Destination link saved</p>
+        {% if drive_enabled and drive_has_token %}
+          <p><strong>Status:</strong> Connected for uploads</p>
+        {% elif drive_enabled %}
+          <p><strong>Status:</strong> Google authorization needed</p>
+        {% else %}
+          <p><strong>Status:</strong> Local testing mode</p>
+        {% endif %}
         <p><strong>Album:</strong> {{ album.name }}</p>
+        <p class="small text-muted">Make sure the Google Drive folder gives edit access to the Google account connected to Life Lately.</p>
         <a href="{{ album.google_drive_url }}" target="_blank" rel="noopener">Open Drive folder</a>
       {% else %}
         <p><strong>Status:</strong> Not connected</p>
-        <p class="text-muted mb-0">Ask the album admin to add a Google Drive destination.</p>
+        <p class="text-muted mb-0">A Google Drive folder link is required before an album can be created.</p>
       {% endif %}
       <div class="storage-meter"><span></span></div>
     </div>
@@ -114,6 +121,15 @@
         <div class="drive-destination mb-3">
           <div class="form-label small text-muted">Google Drive destination</div>
           <a href="{{ album.google_drive_url }}" target="_blank" rel="noopener">{{ album.google_drive_url or "Not set" }}</a>
+          <div class="mt-2">
+            {% if drive_enabled and drive_has_token %}
+              <span class="badge text-bg-success">Drive write access ready</span>
+            {% elif drive_has_client_secrets %}
+              <a class="btn btn-outline-primary btn-sm" href="{{ url_for('albums.connect_google_drive', album_id=album.id) }}">Connect Google Drive</a>
+            {% else %}
+              <p class="small text-muted mb-0">Add the Google OAuth client file before connecting Drive uploads.</p>
+            {% endif %}
+          </div>
         </div>
         <form method="post" action="{{ url_for('albums.invite_member', album_id=album.id) }}" class="stack">
           <label>Name <input class="form-control" name="display_name" placeholder="Maya" required></label>
